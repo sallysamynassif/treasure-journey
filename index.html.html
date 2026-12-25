@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رحلة الكنز - دين خامسة ابتدائى</title>
+<meta name="claude:search" content="لعبة خريطة مغامرة بالعربية لمراجعة اختبارات الدين المسيحى للصف الخامس الابتدائى، الترم الأول. ثمان محطات على طريق فى قرية ملونة، تفتح كل محطة بعد إنهاء التى قبلها، وتحدى بين متسابقين يكمل فيه الكسبان.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:#2f6b3a;color:#2b2350}
+header{position:sticky;top:0;z-index:5;background:#5a1e9e;color:#fff;padding:8px;text-align:center}
+header b{display:inline-block;margin:0 8px;font-size:20px}
+.brand{direction:ltr;background:#fff;color:#5a1e9e;border-radius:20px;padding:3px 14px}
+#teams{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.team{background:#fff;color:#2b2350;border:4px solid transparent;border-radius:14px;padding:3px 10px;font-weight:bold}
+.team.on{border-color:#ffb300;background:#fff3d6}
+#map{position:relative;max-width:640px;margin:auto}
+#map img{display:block;width:100%}
+.st{position:absolute;transform:translate(-50%,-50%);width:15%;aspect-ratio:1;border-radius:50%;border:4px solid #fff;font:bold clamp(16px,4vw,26px) Tahoma;color:#fff;cursor:pointer;background:#777;box-shadow:0 6px 10px rgba(0,0,0,.45)}
+.st.open{background:#ff7a1a;animation:p 1s infinite alternate}
+.st.done{background:#2e9e44}
+@keyframes p{to{transform:translate(-50%,-50%) scale(1.18);box-shadow:0 0 22px 10px #ffe14d}}
+#hero{position:absolute;transform:translate(-50%,-135%);font-size:clamp(34px,8vw,54px);transition:left 1.4s,top 1.4s;pointer-events:none;filter:drop-shadow(0 4px 3px #0008)}
+.bar{text-align:center;padding:12px}
+#modal{position:fixed;inset:0;z-index:10;background:rgba(30,15,60,.75);display:none;overflow:auto;padding:14px}
+.card{background:#fff;border-radius:24px;padding:20px;max-width:820px;margin:3vh auto;text-align:center;border:6px solid #ffb300}
+button{font:bold 20px Tahoma,Arial,sans-serif;border:0;border-radius:16px;padding:12px 20px;cursor:pointer;color:#fff;background:#ff7a1a}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.opts button{background:#1e88e5}.opts button:nth-child(2){background:#8e44ad}.opts button:nth-child(3){background:#ef6c00}.opts button:nth-child(4){background:#00897b}
+.opts button.good{background:#2e9e44;outline:5px solid #ffe14d}
+.opts button.bad{background:#d63a3a}
+.opts button.dim{opacity:.4}
+.tag{display:inline-block;border-radius:20px;padding:5px 16px;background:#5a1e9e;color:#fff;font-weight:bold}
+.q{font-size:clamp(22px,4vw,30px);line-height:1.6;margin-top:14px;font-weight:bold}
+.msg{font-size:21px;margin-top:12px;font-weight:bold;line-height:1.7}
+.big{font-size:76px}
+</style>
+</head>
+<body>
+<header><b>🗺️ رحلة الكنز</b><b class="brand">Miss Sally Samy Nassif</b><div id="teams"></div></header>
+<div id="map"><img src="map.jpg" alt="خريطة الرحلة"><div id="hero">🧒</div></div>
+<div class="bar"><button onclick="restart()">🔁 رحلة جديدة</button></div>
+<div id="modal"><div class="card" id="screen"></div></div>
+<script>
+// [السؤال, الاختيارات, رقم الإجابة الصحيحة, توضيح]
+const TF=['✔️ صح','✖️ غلط'];
+const t=(q,ok,why)=>[q,TF,ok?0:1,why||''];
+const m=(q,o,a)=>[q,o,a,''];
+const STATIONS=[
+{name:'وادى الراعى',icon:'🐑',color:'#2e9e44',
+tf:[t('عاش مجدى يعقوب فى السودان وسافر إلى فرنسا.',false,'اتولد فى بلبيس بمصر وسافر إلى بريطانيا.'),
+t('ثلاثة ملائكة هزمت جيش آشور.',false,'ملاك واحد فقط.'),
+t('تابوت العهد فى العهد القديم كان يحتوى على البخور.',false,'كان فيه المن ولوحا الشريعة وعصا هارون.'),
+t('الأرملة رفضت مساعدة إيليا فى البداية لأنها لم تكن تثق به.',false,'ما رفضتش، قالت له إن عندها قليل من الدقيق والزيت، وآمنت بكلامه.'),
+t('كان داود يرعى الغنم قبل أن يمسحه صموئيل ملكًا.',true)],
+mcq:[m('تمرد أبشالوم على أبيه الملك …',['سليمان','داود','شاول','يوحنا'],1),
+m('هوذا عذراء تحبل وتلد ابنًا ويدعون اسمه …',['عمانوئيل','يوحنا','أبرام','بولس'],0),
+m('عندما رجع الابن الضال، كان رد فعل أبيه أنه …',['طرده من البيت','عاقبه بشدة','احتفل بعودته','طلب منه المغادرة'],2),
+m('تعلمنا قصة إيليا والأرملة قيمة …',['البخل','الأنانية','العطاء والثقة فى الله','التوفير'],2),
+m('كانت خيمة الاجتماع رمزًا لحضور الله فى …',['العهد الجديد','سفر الرؤيا','العهد القديم','إنجيل يوحنا'],2)],
+fill:[m('قرر داود أن يهرب من ابنه ……… عندما تمرد عليه.',['سليمان','أبشالوم','يوناثان'],1),
+m('غسل الرب يسوع أرجل ……… ليعلمهم التواضع.',['الجموع','تلاميذه','الفريسيين'],1),
+m('رجع الابن الضال إلى ……… بعد أن ندم على خطئه.',['أصدقائه','أبيه','البلد البعيد'],1),
+m('من رموز السيدة العذراء مريم ……… و ………',['السلم والعليقة','مذبح المحرقة والمرحضة','الغراب والمقلاع'],0),
+m('كان الأنبا هيدرا يقضى أيامه فى ………',['الصلاة والصوم والخدمة','التجارة والسفر','صيد السمك'],0)],
+open:[['لماذا سميت العذراء مريم بـ «تابوت العهد الجديد»؟','لأنها لم تحمل كلمات من حجر، بل حملت كلمة الله الحى، الرب يسوع، فى أحشائها.'],
+['ماذا علم الرب يسوع تلاميذه عندما غسل أرجلهم؟','التواضع وخدمة الآخرين بمحبة.']]},
+{name:'بحر الفلك',icon:'⛵',color:'#1e88e5',
+tf:[t('تعد الملائكة كائنات نورانية.',true),
+t('عاد الابن الضال إلى أبيه بعد أن أدرك خطأه.',true),
+t('يرمز فلك نوح إلى الخلاص فى العهد القديم.',true),
+t('اشتهر الدكتور مجدى يعقوب بكونه جراح قلب عالمى.',true),
+t('للجيران حقوق علينا.',true)],
+mcq:[m('تتميز مسيرة الدكتور مجدى يعقوب بـ …',['الاعتماد على الحظ فقط','التفانى فى العمل والسعى المستمر لطلب العلم','كونه جراحًا عاديًا','الراحة والتواكل'],1),
+m('علم الرب يسوع تلاميذه التواضع عندما قام بـ …',['إعطائهم وصايا','شفاء المرضى','غسل أرجلهم','إقامة الموتى'],2),
+m('أنتم ……… الأرض، فإذا فسد الملح فبماذا يملح؟',['أقوياء','ملح','زرع','سكر'],1),
+m('الابن الذى تمرد على أبيه داود هو …',['سليمان','أبشالوم','يوناثان','أمنون'],1),
+m('الشخصية التى التقاها السيد المسيح عند البئر …',['مريم المجدلية','مرثا','السامرية','فيبى'],2)],
+fill:[m('إن اعترفنا بخطايانا فهو ……… حتى يغفر لنا خطايانا.',['أمين وعادل','قوى وغنى','ملك وقاضٍ'],0),
+m('أسس الدكتور مجدى يعقوب مركزًا لجراحة ……… فى أسوان.',['العيون','القلب','العظام'],1),
+m('عاد الابن الضال إلى ……… بعد أن ضيع ماله.',['أبيه','المدينة','أصدقائه'],0),
+m('طوبى لأنقياء القلب لأنهم ………',['يرثون الأرض','يعاينون الله','يشبعون'],1),
+m('اهتم الأنبا هيدرا بـ ……… الروحى للمؤمنين ورعايتهم.',['التعليم','السباق','الغنى'],0)],
+open:[['ماذا كان رد فعل الأب عند عودة الابن الضال؟','أسرع إليه واحتضنه وقبّله، وألبسه أفضل الثياب، وذبح العجل المسمن وفرح به.'],
+['اذكر ثلاثة من مكونات خيمة الاجتماع.','أى ثلاثة: مذبح المحرقة، مرحضة النحاس، المنارة الذهبية، مذبح البخور، مائدة خبز الوجوه، تابوت العهد.']]},
+{name:'قمة الكنز',icon:'🏔️',color:'#8e44ad',
+tf:[t('طلب الابن الضال من أبيه نصيبه من الميراث.',true),
+t('لم يواجه الدكتور مجدى يعقوب أى صعوبات فى مسيرته العلمية.',false,'تعب واجتهد وسعى فى طلب العلم.'),
+t('الملائكة لديها أجساد مادية مثل البشر.',false,'الملائكة كائنات روحية.'),
+t('داود كان معروفًا بشجاعته وقوته الجسدية فقط.',false,'كان واثقًا فى الله، والرب ينظر إلى القلب.'),
+t('كان تابوت العهد يمثل حضور الله بين شعبه فى العهد القديم.',true)],
+mcq:[m('من الأمثلة على الطاعة: طاعة …',['أبشالوم','السامرية','العذراء مريم','الابن الضال'],2),
+m('تابوت العهد فى العهد القديم كان يرمز إلى …',['قوة الملك','ثروة الشعب','حضور الله','الشريعة فقط'],2),
+m('عندما عاد الشاب التائب إلى القديس يوحنا …',['وبخه بشدة','احتضنه بمحبة','تركه وابتعد عنه','لم يفعل شيئًا'],1),
+m('ملك داود الملك لمدة … سنة',['20','13','40','45'],2),
+m('الابن الضال عاد إلى أبيه بعد أن …',['أصبح غنيًا','ندم على أفعاله','وجد عملًا جديدًا','سافر بعيدًا'],1)],
+fill:[m('اهتم الأنبا هيدرا بـ ……… الروحى للمؤمنين ورعايتهم.',['السباق','التعليم','الغنى'],1),
+m('المسيح غسل أرجل تلاميذه لتعليمهم ………',['النظام','التواضع','السرعة'],1),
+m('عاد الابن الضال بعد أن عاش حياة ………',['اللهو والترف','الصلاة والصوم','العلم والاجتهاد'],0),
+m('الشخصية التى التقت السيد المسيح عند البئر هى ………',['الأرملة','أبيجايل','السامرية'],2),
+m('طوبى للمساكين بالروح لأن لهم ……… السموات.',['ملكوت','نجوم','سحاب'],0)],
+open:[['اذكر ثلاثة رموز للعذراء القديسة مريم.','أى ثلاثة: سلم يعقوب، العليقة، قسط المن الذهبى، تابوت العهد، خيمة الاجتماع.'],
+['إلى ماذا يرمز فلك نوح فى سياق الخلاص؟','يرمز إلى الكنيسة التى نحتمى فيها، وقد بناها المسيح لخلاص البشر.']]}
+];
+
+// محطات من الأسهل للأصعب
+const all=k=>STATIONS.flatMap(s=>s[k]);
+const tf=all('tf'),mc=all('mcq'),op=all('open');
+const fi=all('fill').filter((q,n,a)=>a.findIndex(x=>x[0]===q[0])===n);
+const LEVELS={tf:['صح ولا غلط',10],mcq:['اختار الإجابة',15],fill:['كمّل',20],open:['التحدى',30]};
+// ترتيب جديد للأسئلة والاختيارات مع كل رحلة، ومحفوظ برقم (seed) عشان لو كملتوا بعدين
+let ST=[];
+function build(seed){let x=seed>>>0||1;
+const rnd=()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296};
+const mix=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
+for(let k=0;k<5;k++)rnd();
+const opts=q=>{const o=mix(q[1]);return [q[0],o,o.indexOf(q[1][q[2]]),q[3]]};
+const T=mix(tf),M=mix(mc).map(opts),F=mix(fi).map(opts),O=mix(op);
+const mk=(name,l,pool,from,n)=>[name,l,pool.slice(from,from+n),pool.slice(2*n).concat(pool.slice(0,2*n))];
+ST=[mk('🚪 بوابة البداية','tf',T,0,6),mk('🌳 غابة الصح','tf',T,6,6),
+mk('🌉 كوبرى الاختيارات','mcq',M,0,6),mk('💧 شلال المعرفة','mcq',M,6,6),
+mk('🏡 بيت الكلمات','fill',F,0,6),mk('🌸 حديقة التكملة','fill',F,6,6),
+mk('🕯️ تل الأبطال','open',O,0,2),mk('💎 قمة الكنز','open',O,2,2)]}
+const newSeed=()=>Math.floor(Math.random()*4294967295)+1;
+// أماكن الدواير على الصورة (نسبة مئوية)
+const POS=[[42.4,88.4],[67.3,77.5],[28.2,62.6],[67.3,50.7],[38.3,40.4],[60.9,29.6],[34.2,21.4],[73.5,12]];
+const KEY='kanz5duel';
+const fresh=()=>({seed:newSeed(),done:0,champ:'',out:[],d:null});
+let S=fresh(),busy=false;
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const open=h=>{$('screen').innerHTML=h;$('modal').style.display='block';$('modal').scrollTop=0};
+const hideModal=()=>$('modal').style.display='none';
+let ac;
+function beep(ok){try{ac=ac||new AudioContext();(ok?[523,659,784]:[220,165]).forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+k*.13);o.stop(ac.currentTime+k*.13+.12)})}catch(e){}}
+function board(){const d=S.d;
+$('teams').innerHTML=d?[0,1].map(k=>`<div class="team ${d.i%2===k?'on':''}">${esc(d.p[k])}: ${d.s[k]} ✔️</div>`).join(''):
+(S.champ?`<div class="team on">👑 البطل: ${esc(S.champ)}</div>`:'')+(S.out.length?`<div class="team">خرجوا: ${S.out.map(esc).join('، ')}</div>`:'')}
+function focusOn(n){const m=$('map');window.scrollTo({top:m.offsetTop+m.offsetHeight*POS[n][1]/100-innerHeight/2,behavior:'smooth'})}
+function hero(n){const h=$('hero');h.style.left=POS[n][0]+'%';h.style.top=POS[n][1]+'%'}
+function draw(){board();document.querySelectorAll('.st').forEach(e=>e.remove());
+POS.forEach((p,n)=>{const b=document.createElement('button');b.className='st '+(n<S.done?'done':n===S.done?'open':'');b.style.left=p[0]+'%';b.style.top=p[1]+'%';
+b.textContent=n<S.done?'✅':n===S.done?n+1:'🔒';b.title=ST[n][0];b.onclick=()=>tap(n);$('map').insertBefore(b,$('hero'))})}
+const note=(icon,text)=>open(`<div class="big">${icon}</div><div class="q">${text}</div><div class="row"><button onclick="hideModal()">تمام</button></div>`);
+const field=(id,label)=>`<div class="msg">${label}<br><input id="${id}" maxlength="20" autocomplete="off" placeholder="اكتبى الاسم" style="font:bold 22px Tahoma;text-align:center;border:3px solid #5a1e9e;border-radius:14px;padding:8px;max-width:100%"></div>`;
+function tap(n){if(busy)return;
+if(n>S.done)return note('🔒',`المحطة دى لسه مقفولة<br>خلصوا المحطة ${S.done+1} الأول`);
+if(n<S.done)return note('✅',`${ST[n][0]} خلصتوها!`);
+if(S.d)return ask();
+const l=ST[n][1];
+open(`<div class="big">${ST[n][0].split(' ')[0]}</div><div class="q">المحطة ${n+1}: ${ST[n][0].slice(ST[n][0].indexOf(' '))}</div><div class="msg">${LEVELS[l][0]} • ${ST[n][2].length/2} ${l==='open'?'سؤال':'أسئلة'} لكل متسابق</div>${S.champ?`<div class="msg">👑 البطل: ${esc(S.champ)}</div>`:field('p1','المتسابق الأول')}${field('p2',S.champ?'مين المتحدى الجديد؟':'المتسابق التانى')}<div id="err" class="msg"></div><div class="row"><button onclick="begin()">يلا التحدى ⚔️</button><button style="background:#777" onclick="hideModal()">🗺️ الخريطة</button></div>`)}
+function begin(){const a=S.champ||$('p1').value.trim(),b=$('p2').value.trim();
+const bad=!a||!b?'اكتبى الاسم الأول':a===b?'اكتبى اسمين مختلفين':S.out.includes(a)||S.out.includes(b)?'الاسم ده خرج من المسابقة، اختارى غيره':'';
+if(bad)return $('err').textContent=bad;
+S.d={p:[a,b],s:[0,0],i:0};save();ask()}
+const current=()=>{const [,,list,extra]=ST[S.done],i=S.d.i;return i<list.length?list[i]:extra[(i-list.length)%extra.length]};
+function ask(){board();const [name,l,list]=ST[S.done],q=current(),d=S.d,tie=d.i>=list.length;
+const body=l==='open'?`<div class="q">${q[0]}</div><div class="row" id="act"><button onclick="reveal()">🔑 افتح الإجابة</button></div>`
+:`<div class="q">${q[0]}</div><div class="opts">${q[1].map((o,k)=>`<button onclick="pick(${k})">${o}</button>`).join('')}</div>`;
+open(`<span class="tag">${name} • ${tie?'⚡ سؤال فاصل':`سؤال ${d.i+1} من ${list.length}`}</span><div class="msg">الدور على: ${esc(d.p[d.i%2])}</div>${body}<div id="fb"></div><div class="row" id="back"><button style="background:#777" onclick="hideModal()">🗺️ الخريطة</button></div>`)}
+function after(ok,text){const d=S.d,n=ST[S.done][2].length;if(ok)d.s[d.i%2]++;beep(ok);d.i++;board();
+const over=d.i>=n&&d.i%2===0&&d.s[0]!==d.s[1];
+let btn=`<button onclick="ask()">${d.i===n&&!over?'⚡ تعادل! السؤال الفاصل':'التالى ⬅️'}</button>`;
+if(over){const w=d.s[0]>d.s[1]?0:1,win=d.p[w],lose=d.p[1-w];S.champ=win;S.out.push(lose);S.d=null;S.done++;
+text+=`<br><br>🏅 ${esc(win)} كسب ${d.s[w]} - ${d.s[1-w]} ومكمل!<br>👋 ${esc(lose)} برافو على المشاركة`;
+btn=`<button onclick="unlock()">🔓 ${esc(win)} يكمل الطريق</button>`;draw()}
+save();$('back').remove();$('fb').innerHTML=`<div class="msg">${text}</div><div class="row">${btn}</div>`}
+function pick(k){const q=current(),ok=k===q[2];
+document.querySelectorAll('.opts button').forEach((b,n)=>{b.disabled=true;b.classList.add(n===q[2]?'good':n===k?'bad':'dim')});
+after(ok,`${ok?'🎉 برافو! إجابة صح':'💪 محاولة حلوة! الصح متعلّم بالأخضر'}${q[3]?'<br>📖 '+q[3]:''}`)}
+function reveal(){$('act').innerHTML='';$('fb').innerHTML=`<div class="msg">📖 ${current()[1]}</div><div class="row"><button style="background:#2e9e44" onclick="judge(true)">✔️ جاوب صح</button><button style="background:#d63a3a" onclick="judge(false)">✖️ لسه</button></div>`}
+function judge(ok){after(ok,ok?'🎉 برافو!':'💪 المرة الجاية أحسن')}
+function unlock(){hideModal();if(S.done>=ST.length)return win();focusOn(S.done);busy=true;setTimeout(()=>{hero(S.done);beep(true)},500);setTimeout(()=>busy=false,1900)}
+function win(){beep(true);
+open(`<div class="big">🏆💎👑</div><div class="q">مبروك ${esc(S.champ)}!<br>وصلت للكنز</div><div class="msg">والكنز الحقيقى للكل:<br>«انتظر الرب. ليتشدد وليتشجع قلبك» (مز 27: 14)</div><div class="msg" style="direction:ltr">Miss Sally Samy Nassif</div><div class="row"><button onclick="restart()">🔁 رحلة جديدة</button><button style="background:#777" onclick="hideModal()">🗺️ الخريطة</button></div>`)}
+function intro(){open(`<div class="big">⚔️</div><div class="q">مين هيقدر يكمل للآخر؟</div><div class="msg">كل محطة تحدى بين اتنين<br>الكسبان يكمل 👑 والخسران يخرج<br>دوسوا على المحطة المنورة</div><div class="row"><button onclick="hideModal();focusOn(0)">يلا بينا ▶️</button></div>`)}
+function restart(){S=fresh();build(S.seed);save();draw();hero(0);intro()}
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.seed)S=x}catch(e){}
+build(S.seed);save();draw();hero(Math.min(S.done,7));
+if(!S.done&&!S.d)intro();else setTimeout(()=>focusOn(Math.min(S.done,7)),300);
+</script>
+</body>
+</html>
